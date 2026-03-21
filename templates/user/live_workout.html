@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Fitness Trainer Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-900 text-white min-h-screen">
+    <nav class="p-4 bg-slate-800 border-b border-slate-700 text-center shadow-xl">
+        <h1 class="text-2xl font-black text-blue-500 italic uppercase">AI Workout Dashboard</h1>
+    </nav>
+
+    <div class="max-w-7xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-4 space-y-4">
+            <div class="bg-slate-800 p-6 rounded-3xl border border-slate-700">
+                <h2 class="font-bold mb-4 uppercase text-sm italic">Analysis Settings</h2>
+                <form action="/upload" method="post" enctype="multipart/form-data">
+                    <select id="ex_selector" name="exercise_type" class="w-full mb-4 p-3 bg-slate-900 rounded-xl border border-slate-600 text-blue-400 font-bold">
+                        <option value="pushup">Push-Ups</option>
+                        <option value="squat">Squats</option>
+                    </select>
+                    <input type="file" name="video" id="vInp" accept="video/*" class="w-full mb-4 p-2 bg-slate-900 rounded-lg text-xs border border-slate-600">
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 py-3 rounded-xl font-bold mb-2">UPLOAD VIDEO</button>
+                </form>
+                <div class="border-t border-slate-700 my-4 pt-4">
+                    <label class="block text-xs mb-2 text-slate-300 font-semibold">Camera Source</label>
+                    <select id="cam_source" class="w-full mb-3 p-2 bg-slate-900 rounded-lg text-xs border border-slate-600">
+                        <option value="pc">PC Webcam</option>
+                        <option value="mobile">Mobile Camera (IP)</option>
+                    </select>
+
+                    <input type="text" id="mobile_url" placeholder="http://IP:PORT/video" class="w-full mb-4 p-2 bg-slate-900 rounded-lg text-xs border border-slate-600 hidden">
+
+                    <button onclick="startLive()" class="w-full bg-red-600 hover:bg-red-500 py-3 rounded-xl font-bold shadow-lg shadow-red-900/20">
+                        <i class="fa-solid fa-camera mr-2"></i> START LIVE CAM
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-8 space-y-6">
+            <div id="liveContainer" class="hidden bg-slate-800 p-4 rounded-3xl border-2 border-red-500/30">
+                <h3 class="text-xs font-bold text-red-400 mb-2 uppercase italic">Live AI Feed</h3>
+                <img id="liveFeed" src="" class="w-full rounded-2xl bg-black aspect-video">
+                <button onclick="location.reload()" class="mt-4 text-xs text-slate-400 underline">Stop Live Cam</button>
+            </div>
+
+            <div class="bg-slate-800/50 p-4 rounded-3xl border border-slate-700">
+                <h3 class="text-xs font-bold text-slate-500 mb-2 uppercase italic">Video Preview</h3>
+                <div class="aspect-video bg-black rounded-2xl overflow-hidden border border-slate-700">
+                    <video id="vPre" controls class="w-full h-full {% if not original_video %}hidden{% endif %}">
+                        {% if original_video %}<source src="{{ url_for('static', filename='uploads/' + original_video) }}" type="video/mp4">{% endif %}
+                    </video>
+                </div>
+            </div>
+
+            {% if video_file %}
+            <div class="bg-slate-800 p-4 rounded-3xl border-2 border-emerald-500/30 shadow-2xl">
+                <div class="flex justify-between items-center mb-4 px-2">
+                    <h3 class="text-sm font-bold text-emerald-400 uppercase italic italic">Result: {{ count }} Reps</h3>
+                    <a href="{{ url_for('static', filename='outputs/' + video_file) }}" download class="bg-emerald-600 hover:bg-emerald-500 px-6 py-2 rounded-full text-xs font-black">
+                        <i class="fa-solid fa-download mr-1"></i> DOWNLOAD
+                    </a>
+                </div>
+                <video controls class="w-full rounded-2xl">
+                    <source src="{{ url_for('static', filename='outputs/' + video_file) }}" type="video/mp4">
+                </video>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function startLive() {
+            const ex = document.getElementById('ex_selector').value;
+            const source = document.getElementById('cam_source').value;
+            const url = document.getElementById('mobile_url').value;
+            const container = document.getElementById('liveContainer');
+            const img = document.getElementById('liveFeed');
+            container.classList.remove('hidden');
+            if (source === 'mobile' && url) {
+                // URL ko encode karke query params me bhejna
+                img.src = "/video_feed/" + ex + "?source=mobile&url=" + encodeURIComponent(url);
+            } else {
+                img.src = "/video_feed/" + ex + "?source=pc";
+            }
+        }
+
+        // Camera source change hone par mobile URL field show/hide
+        document.getElementById('cam_source').addEventListener('change', function () {
+            const urlInput = document.getElementById('mobile_url');
+            if (this.value === 'mobile') {
+                urlInput.classList.remove('hidden');
+            } else {
+                urlInput.classList.add('hidden');
+            }
+        });
+
+        document.getElementById('vInp').onchange = function(e) {
+            let reader = new FileReader();
+            reader.onload = function() {
+                let v = document.getElementById('vPre');
+                v.src = reader.result;
+                v.classList.remove('hidden');
+            };
+            reader.readAsDataURL(e.target.files[0]);
+        };
+    </script>
+</body>
+</html>

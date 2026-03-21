@@ -1,0 +1,70 @@
+# ========================
+# Python
+# ========================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+*.spec
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env/
+
+# ========================
+# Environment & Secrets
+# ========================
+.env
+*.env
+.env.*
+
+# ========================
+# Flask / App specific
+# ========================
+instance/
+*.db
+*.sqlite3
+
+# Uploaded user files (contain personal data)
+static/uploads/
+static/outputs/
+
+# ========================
+# ML Model Weights (large files)
+# ========================
+*.pt
+*.pth
+*.onnx
+*.weights
+
+# ========================
+# IDE / Editor
+# ========================
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.DS_Store
+Thumbs.db
+
+# ========================
+# Logs
+# ========================
+*.log
+logs/
+
+# ========================
+# OS
+# ========================
+.DS_Store
+ehthumbs.db
+Desktop.ini

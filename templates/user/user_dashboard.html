@@ -1,0 +1,172 @@
+{% extends "user/user_base.html" %}
+
+{% block title %}Dashboard | Vitality{% endblock %}
+
+{% block page_heading %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="p-6 lg:p-8 space-y-8">
+
+    <!-- Welcome -->
+    <div class="ui-card fade-in relative overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full" style="background: radial-gradient(circle, rgba(106,154,106,0.28), transparent 65%);"></div>
+        <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full" style="background: radial-gradient(circle, rgba(224,122,95,0.20), transparent 65%);"></div>
+
+        <div class="relative">
+            <div class="ui-card-header">
+                <div>
+                    <h2 class="text-4xl font-serif font-bold mb-2 text-slate-900">
+                        Good Morning, {{ session.get('user_name', 'User') }}
+                        <span class="align-middle">🌅</span>
+                    </h2>
+                    <p class="text-slate-600">
+                        You're doing great! You've completed 3 workouts this week.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <a href="/live_workout" class="ui-btn ui-btn-primary">
+                        Live workout
+                    </a>
+                    <div class="hidden md:flex items-center gap-2">
+                        <span class="ui-pill ui-pill-sage">Streak: 5 days</span>
+                        <span class="ui-pill ui-pill-coral">Goal: Cut</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ui-stat-grid mt-6">
+                <div class="ui-stat ui-hover-lift">
+                    <div class="ui-stat-value text-sage-600">1,840</div>
+                    <div class="ui-stat-label">kcal consumed</div>
+                </div>
+                <div class="ui-stat ui-hover-lift">
+                    <div class="ui-stat-value text-coral-600">450</div>
+                    <div class="ui-stat-label">kcal burned</div>
+                </div>
+                <div class="ui-stat ui-hover-lift">
+                    <div class="ui-stat-value text-blue-600">8,432</div>
+                    <div class="ui-stat-label">steps today</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="grid md:grid-cols-3 gap-6">
+        <div class="ui-card ui-card-tight ui-hover-lift cursor-pointer">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="text-2xl">🍽️</div>
+                    <h3 class="font-semibold mt-2 text-slate-900">Log Meal</h3>
+                    <p class="text-sm text-slate-500">Track nutrition</p>
+                </div>
+                <button type="button" class="ui-btn" aria-label="Log meal">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </button>
+            </div>
+        </div>
+        <div class="ui-card ui-card-tight ui-hover-lift cursor-pointer">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="text-2xl">💪</div>
+                    <h3 class="font-semibold mt-2 text-slate-900">Start Workout</h3>
+                    <p class="text-sm text-slate-500">Upper Body Power</p>
+                </div>
+                <button type="button" class="ui-btn" aria-label="Start workout">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/></svg>
+                </button>
+            </div>
+        </div>
+        <div class="ui-card ui-card-tight ui-hover-lift cursor-pointer">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="text-2xl">🥗</div>
+                    <h3 class="font-semibold mt-2 text-slate-900">Find Recipe</h3>
+                    <p class="text-sm text-slate-500">Cook healthy</p>
+                </div>
+                <button type="button" class="ui-btn ui-btn-primary" aria-label="Find recipes">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    Search
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weekly Progress -->
+    <div class="grid lg:grid-cols-2 gap-8">
+        <div class="ui-card ui-hover-lift">
+            <div class="ui-card-header">
+                <div>
+                    <h3 class="ui-section-title">Today's Schedule</h3>
+                    <p class="ui-section-subtitle">Stay on track with micro-goals</p>
+                </div>
+                <span class="ui-pill ui-pill-sage">Today</span>
+            </div>
+
+            <div class="mt-5 space-y-3">
+                <div class="ui-card ui-card-tight" style="background: rgba(255,255,255,0.65);">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-800">Breakfast</p>
+                            <p class="text-sm text-slate-500">Greek Yogurt Bowl</p>
+                        </div>
+                        <span class="ui-pill ui-pill-sage">7:30 AM</span>
+                    </div>
+                </div>
+                <div class="ui-card ui-card-tight" style="background: rgba(255,255,255,0.65);">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-800">Lunch</p>
+                            <p class="text-sm text-slate-500">Grilled Salmon Salad</p>
+                        </div>
+                        <span class="ui-pill ui-pill-coral">12:30 PM</span>
+                    </div>
+                </div>
+                <div class="ui-card ui-card-tight" style="background: rgba(255,255,255,0.65);">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-800">Workout</p>
+                            <p class="text-sm text-slate-500">Upper Body Power</p>
+                        </div>
+                        <span class="ui-pill">6:00 PM</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ui-card ui-hover-lift">
+            <div class="ui-card-header">
+                <div>
+                    <h3 class="ui-section-title">Weekly Progress</h3>
+                    <p class="ui-section-subtitle">Consistency beats intensity</p>
+                </div>
+                <button type="button" class="ui-btn">View</button>
+            </div>
+
+            <div class="space-y-5 mt-6">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <p class="text-sm font-semibold text-slate-700">Workouts Completed</p>
+                        <p class="text-sm text-slate-500">3 / 5</p>
+                    </div>
+                    <div class="ui-progress-track">
+                        <div class="ui-progress-bar" style="width: 60%; background: linear-gradient(135deg, var(--sage-500), var(--sage-600));"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <p class="text-sm font-semibold text-slate-700">Meal Adherence</p>
+                        <p class="text-sm text-slate-500">85%</p>
+                    </div>
+                    <div class="ui-progress-track">
+                        <div class="ui-progress-bar" style="width: 85%; background: linear-gradient(135deg, var(--coral-500), var(--coral-600));"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

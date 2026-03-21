@@ -1,0 +1,266 @@
+{% extends "user/user_base.html" %}
+
+{% block title %}Expert Talk | Vitality{% endblock %}
+
+{% block page_heading %}Expert Talk{% endblock %}
+
+{% block content %}
+<div class="aurora-bg">
+    <div class="aurora-blob w-[26rem] h-[26rem] bg-sage-300/25 top-[-7rem] left-[-7rem]" style="animation-delay: 0s;"></div>
+    <div class="aurora-blob w-[24rem] h-[24rem] bg-blue-400/15 bottom-[-7rem] right-[-7rem]" style="animation-delay: 6s;"></div>
+    <div class="aurora-blob w-[18rem] h-[18rem] bg-coral-400/15 top-[45%] left-[52%]" style="animation-delay: 10s;"></div>
+</div>
+
+<div class="p-6 lg:p-8">
+    <div class="ui-card p-0 overflow-hidden fade-in flex flex-col" style="height: calc(100dvh - 12.5rem); max-height: calc(100dvh - 12.5rem);">
+        <div class="px-6 py-4 border-b border-black/5 bg-white/60 backdrop-blur">
+            <div class="flex items-center justify-between gap-4">
+                <div class="min-w-0">
+                    <p class="text-sm text-slate-500">AI Assistant</p>
+                    <h2 class="text-xl font-semibold text-slate-900 truncate">Expert Talk</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="et-clear" type="button" class="ui-btn" title="Clear chat">Clear</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="et-messages" class="flex-1 px-4 sm:px-6 py-5 overflow-y-auto min-h-0">
+            <div class="space-y-4" data-welcome="Hi {{ session.get('user_name', 'there') }}! Ask me anything about diet, workouts, habits, or recipes.">
+                <div class="flex items-end gap-3">
+                    <div class="w-9 h-9 rounded-2xl flex items-center justify-center text-white shadow" style="background: linear-gradient(135deg, var(--sage-500), var(--coral-500));">AI</div>
+                    <div class="max-w-[85%] sm:max-w-[70%]">
+                        <div class="rounded-2xl rounded-bl-sm px-4 py-3 bg-white/80 border border-black/5">
+                            <p class="text-sm text-slate-800 leading-relaxed">Hi {{ session.get('user_name', 'there') }}! Ask me anything about diet, workouts, habits, or recipes. (UI only for now)</p>
+                        </div>
+                        <div class="mt-1 text-[11px] text-slate-400">Just now</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="px-4 sm:px-6 py-4 border-t border-black/5 bg-white/60 backdrop-blur">
+            <form id="et-form" class="flex items-end gap-3">
+                <div class="flex-1">
+                    <label class="sr-only" for="et-input">Message</label>
+                    <textarea id="et-input" rows="1" placeholder="Type your question…" class="w-full resize-none px-4 py-3 rounded-2xl border border-black/10 bg-white/80 focus:outline-none focus:ring-2 focus:ring-sage-500" style="max-height: 9rem;"></textarea>
+                    <div class="mt-2 flex items-center justify-between text-xs text-slate-500">
+                        <span id="et-count">0/500</span>
+                    </div>
+                </div>
+                <button id="et-send" type="submit" class="ui-btn ui-btn-primary" style="height: 3.1rem;">Send</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+  const form = document.getElementById('et-form');
+  const input = document.getElementById('et-input');
+  const sendBtn = document.getElementById('et-send');
+  const clearBtn = document.getElementById('et-clear');
+  const messages = document.getElementById('et-messages');
+  const count = document.getElementById('et-count');
+
+  if (!form || !input || !messages || !sendBtn || !clearBtn || !count) return;
+
+  const MAX = 500;
+
+  const escapeHtml = (str) => {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  };
+
+  const scrollToBottom = () => {
+    messages.scrollTop = messages.scrollHeight;
+  };
+
+  const nowLabel = () => {
+    const d = new Date();
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  };
+
+  let typingToken = 0;
+
+  const renderTextToNode = (node, raw) => {
+    node.innerHTML = escapeHtml(raw).replace(/\n/g, '<br>');
+  };
+
+  const typewriter = async (node, rawText, { mode = 'char', ms = 14, startDelayMs = 0 } = {}) => {
+    const token = ++typingToken;
+    node.innerHTML = '';
+
+    if (startDelayMs) await new Promise(r => setTimeout(r, startDelayMs));
+    if (token !== typingToken) return;
+
+    if (mode === 'word') {
+      const parts = (rawText || '').split(/(\s+)/);
+      let buf = '';
+      for (const part of parts) {
+        if (token !== typingToken) return;
+        buf += part;
+        renderTextToNode(node, buf);
+        await new Promise(r => setTimeout(r, ms));
+      }
+      return;
+    }
+
+    let buf = '';
+    for (const ch of (rawText || '')) {
+      if (token !== typingToken) return;
+      buf += ch;
+      renderTextToNode(node, buf);
+      await new Promise(r => setTimeout(r, ms));
+    }
+  };
+
+  const bubble = ({ role, text, empty = false }) => {
+    const isUser = role === 'user';
+    const wrapper = document.createElement('div');
+    wrapper.className = 'flex items-end gap-3 ' + (isUser ? 'justify-end' : '');
+
+    const avatar = document.createElement('div');
+    avatar.className = 'w-9 h-9 rounded-2xl flex items-center justify-center text-white shadow ' + (isUser ? 'order-2' : '');
+    avatar.style.background = isUser
+      ? 'linear-gradient(135deg, #3b82f6, #6366f1)'
+      : 'linear-gradient(135deg, var(--sage-500), var(--coral-500))';
+    avatar.textContent = isUser ? 'You' : 'AI';
+
+    const block = document.createElement('div');
+    block.className = 'max-w-[85%] sm:max-w-[70%] ' + (isUser ? 'order-1' : '');
+
+    const box = document.createElement('div');
+    box.className = 'rounded-2xl px-4 py-3 border border-black/5 ' + (isUser ? 'rounded-br-sm text-white' : 'rounded-bl-sm bg-white/80');
+    if (isUser) box.style.background = 'linear-gradient(135deg, #3b82f6, #6366f1)';
+
+    const p = document.createElement('p');
+    p.className = 'text-sm leading-relaxed ' + (isUser ? 'text-white' : 'text-slate-800');
+    if (!empty) {
+      renderTextToNode(p, text);
+    }
+
+    const meta = document.createElement('div');
+    meta.className = 'mt-1 text-[11px] text-slate-400 ' + (isUser ? 'text-right' : '');
+    meta.textContent = nowLabel();
+
+    box.appendChild(p);
+    block.appendChild(box);
+    block.appendChild(meta);
+
+    wrapper.appendChild(avatar);
+    wrapper.appendChild(block);
+    wrapper.__etMessage = { p, meta };
+    return wrapper;
+  };
+
+  const addMessage = (role, text) => {
+    const container = messages.querySelector('.space-y-4') || messages.firstElementChild;
+    const el = bubble({ role, text });
+    container.appendChild(el);
+    scrollToBottom();
+    return el;
+  };
+
+  const addAiTypingMessage = () => {
+    const container = messages.querySelector('.space-y-4') || messages.firstElementChild;
+    const el = bubble({ role: 'ai', text: '', empty: true });
+    container.appendChild(el);
+    scrollToBottom();
+    return el;
+  };
+
+  const setCount = () => {
+    const len = input.value.length;
+    if (len > MAX) input.value = input.value.slice(0, MAX);
+    count.textContent = `${input.value.length}/${MAX}`;
+  };
+
+  const setRows = () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 144) + 'px';
+  };
+
+  input.addEventListener('input', () => {
+    setCount();
+    setRows();
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      form.requestSubmit();
+    }
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = (input.value || '').trim();
+    if (!text) return;
+
+    addMessage('user', text);
+    input.value = '';
+    setCount();
+    setRows();
+
+    sendBtn.disabled = true;
+    sendBtn.textContent = 'Sending…';
+
+    let reply = "Something went wrong.";
+
+    try {
+    const response = await fetch("/api/expert-chat", {
+        method: "POST",
+        headers: {
+        "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ message: text })
+    });
+
+    const data = await response.json();
+
+    if (data.reply) {
+        reply = data.reply;
+    } else if (data.error) {
+        reply = "Error: " + data.error;
+    }
+
+    } catch (err) {
+    reply = "Server connection failed.";
+    }
+
+    const aiEl = addAiTypingMessage();
+    const p = aiEl.__etMessage?.p;
+    if (p) {
+      await typewriter(p, reply, { mode: 'char', ms: 14, startDelayMs: 450 });
+    }
+
+    sendBtn.disabled = false;
+    sendBtn.textContent = 'Send';
+  });
+
+  clearBtn.addEventListener('click', () => {
+    typingToken++;
+    const container = messages.querySelector('.space-y-4') || messages.firstElementChild;
+    const welcome = container?.getAttribute('data-welcome') || '';
+    container.innerHTML = '';
+
+    const first = bubble({ role: 'ai', text: '', empty: true });
+    container.appendChild(first);
+    scrollToBottom();
+
+    const p = first.__etMessage?.p;
+    if (p) {
+      typewriter(p, welcome, { mode: 'word', ms: 40, startDelayMs: 120 });
+    }
+  });
+
+  setCount();
+  setRows();
+  scrollToBottom();
+})();
+</script>
+{% endblock %}

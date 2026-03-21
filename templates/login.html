@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Diet Planner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        blue: {
+                            50: '#f0f4ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                            950: '#1e1b4b',
+                        },
+                        pink: {
+                            50: '#fdf2f8',
+                            100: '#fce7f3',
+                            200: '#fbcfe8',
+                            300: '#f9a8d4',
+                            400: '#f472b6',
+                            500: '#ec4899',
+                            600: '#db2777',
+                            700: '#be185d',
+                            800: '#9d174d',
+                            900: '#831843',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #831843 100%);
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        .aurora-bg {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%);
+        }
+        .aurora-bg::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(236, 72, 153, 0.3) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(99, 102, 246, 0.3) 0%, transparent 40%);
+            animation: aurora-drift 20s ease-in-out infinite;
+        }
+        @keyframes aurora-drift {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(2%, 2%) rotate(5deg); }
+            66% { transform: translate(-2%, 1%) rotate(-5deg); }
+        }
+        .floating-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.6;
+            animation: float-orb 15s ease-in-out infinite;
+        }
+        @keyframes float-orb {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -30px) scale(1.1); }
+        }
+
+        /* Input Styling */
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        .input-field {
+            width: 100%;
+            height: 3.5rem;
+            padding: 0 1rem 0 3rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+        }
+        .input-field:focus {
+            border-color: #ec4899;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.2);
+        }
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #f472b6;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .input-field:focus ~ .input-icon {
+            color: #ec4899;
+            transform: translateY(-50%) scale(1.1);
+        }
+        .input-label {
+            position: absolute;
+            left: 3rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #a5b4fc;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            background: transparent;
+            padding: 0 0.25rem;
+        }
+        .input-field:focus ~ .input-label,
+        .input-field:not(:placeholder-shown) ~ .input-label {
+            top: 0;
+            left: 0.75rem;
+            font-size: 0.75rem;
+            color: #ec4899;
+            background: rgba(30, 27, 75, 0.9);
+            font-weight: 600;
+            padding: 0 0.5rem;
+        }
+        .input-field::placeholder {
+            color: transparent;
+        }
+
+        .social-btn {
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        .social-btn:hover {
+            transform: translateY(-2px);
+            border-color: #ec4899;
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3);
+        }
+        .submit-btn {
+            background: linear-gradient(135deg, #ec4899 0%, #3b82f6 100%);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            height: 3.5rem;
+        }
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(236, 72, 153, 0.5);
+        }
+        .link-hover {
+            position: relative;
+            display: inline-block;
+            color: #f472b6;
+        }
+        .link-hover::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            bottom: -2px;
+            left: 0;
+            background: linear-gradient(90deg, #ec4899, #3b82f6);
+            transform: scaleX(0);
+            transform-origin: bottom right;
+            transition: transform 0.3s;
+        }
+        .link-hover:hover::after {
+            transform: scaleX(1);
+            transform-origin: bottom left;
+        }
+        .floating-card {
+            animation: card-float 8s ease-in-out infinite;
+        }
+        @keyframes card-float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(1deg); }
+        }
+        .password-toggle {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #a5b4fc;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 10;
+            padding: 0.25rem;
+        }
+        .password-toggle:hover {
+            color: #ec4899;
+        }
+
+        /* Gradient text for branding */
+        .gradient-text {
+            background: linear-gradient(135deg, #ec4899 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Custom checkbox */
+        input[type="checkbox"] {
+            accent-color: #ec4899;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-white min-h-screen flex items-center justify-center relative">
+
+    <!-- Animated Background -->
+    <div class="aurora-bg"></div>
+
+    <!-- Floating Orbs -->
+    <div class="floating-orb w-96 h-96 bg-pink-600/40 top-0 left-0 -translate-x-1/2 -translate-y-1/2" style="animation-delay: 0s;"></div>
+    <div class="floating-orb w-80 h-80 bg-blue-600/40 bottom-0 right-0 translate-x-1/3 translate-y-1/3" style="animation-delay: 2s;"></div>
+    <div class="floating-orb w-64 h-64 bg-purple-600/30 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" style="animation-delay: 4s;"></div>
+
+    <!-- Main Container -->
+    <div class="w-full max-w-6xl mx-auto px-6 py-12 grid lg:grid-cols-2 gap-12 items-center relative z-10">
+
+        <!-- Left Side - Branding -->
+        <div class="hidden lg:flex flex-col justify-center items-start space-y-8 auth-content opacity-0 -translate-x-12">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-full bg-gradient-to-br from-pink-500 to-blue-600 flex items-center justify-center text-white font-serif text-2xl shadow-lg shadow-pink-500/50">DP</div>
+                <span class="font-serif text-3xl font-semibold text-white">Diet Planner</span>
+            </div>
+
+            <h2 class="text-5xl font-serif font-medium text-white leading-tight">
+                Welcome back to<br>
+                <span class="gradient-text italic">wellness</span>
+            </h2>
+
+            <p class="text-lg text-blue-200 leading-relaxed max-w-md">
+                Continue your transformation journey. Track your progress, access personalized meal plans, and connect with your wellness community.
+            </p>
+
+            <div class="flex items-center gap-4 mt-8">
+                <div class="flex -space-x-3">
+                    <img src="https://i.pravatar.cc/150?img=1" class="w-10 h-10 rounded-full border-2 border-pink-500 shadow-md" alt="User">
+                    <img src="https://i.pravatar.cc/150?img=12" class="w-10 h-10 rounded-full border-2 border-blue-500 shadow-md" alt="User">
+                    <img src="https://i.pravatar.cc/150?img=5" class="w-10 h-10 rounded-full border-2 border-purple-500 shadow-md" alt="User">
+                    <div class="w-10 h-10 rounded-full border-2 border-pink-400 bg-gradient-to-br from-pink-500 to-blue-600 flex items-center justify-center text-xs font-bold text-white">+2k</div>
+                </div>
+                <p class="text-sm text-blue-300">Join 2,000+ members today</p>
+            </div>
+        </div>
+
+        <!-- Right Side - Form -->
+        <div class="w-full max-w-md mx-auto lg:mx-0">
+            <div class="glass-panel rounded-3xl p-8 md:p-10 floating-card auth-form opacity-0 translate-y-12">
+
+                <!-- Mobile Logo -->
+                <div class="lg:hidden flex items-center justify-center gap-3 mb-8">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-pink-500 to-blue-600 flex items-center justify-center text-white font-serif text-xl shadow-lg">V</div>
+                    <span class="font-serif text-2xl font-semibold text-white">Diet Planner</span>
+                </div>
+
+                <div class="text-center mb-8">
+                    <h3 class="text-2xl font-serif font-semibold text-white mb-2">Sign In</h3>
+                    <p class="text-blue-300 text-sm">Enter your credentials to access your account</p>
+                </div>
+
+                <form id="loginForm" class="space-y-5" method="POST" action="/login">
+
+                    <!-- Email Input -->
+                    <div class="input-wrapper">
+                        <svg class="input-icon w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"/>
+                        </svg>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            class="input-field"
+                            placeholder="Email"
+                            required
+                        >
+                        <label for="email" class="input-label">Email Address</label>
+                    </div>
+
+                    <!-- Password Input -->
+                    <div class="input-wrapper">
+                        <svg class="input-icon w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="input-field"
+                            placeholder="Password"
+                            required
+                        >
+                        <label for="password" class="input-label">Password</label>
+
+                        <button type="button" onclick="togglePassword()" class="password-toggle" aria-label="Toggle password visibility">
+                            <svg id="eyeIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Remember & Forgot -->
+                    <div class="flex items-center justify-between text-sm">
+                        <label class="flex items-center gap-2 cursor-pointer group">
+                            <input type="checkbox" name="remember" class="w-4 h-4 rounded border-blue-300 text-pink-500 bg-white/10">
+                            <span class="text-blue-200 group-hover:text-pink-400 transition-colors">
+                                Remember me
+                            </span>
+                        </label>
+                        <a href="#" class="link-hover hover:text-pink-400 font-medium">
+                            Forgot password?
+                        </a>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button
+                        type="submit"
+                        class="submit-btn w-full rounded-xl text-white font-semibold text-lg shadow-lg shadow-pink-500/30 flex items-center justify-center gap-2"
+                    >
+                        <span>Sign In</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </button>
+
+                </form>
+
+
+                <!-- Divider -->
+                <div class="relative my-8">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-white/20"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-4 bg-blue-950/50 text-blue-300 rounded-full backdrop-blur-sm">Or continue with</span>
+                    </div>
+                </div>
+
+                <!-- Social Login -->
+                <div class="grid grid-cols-2 gap-4">
+                    <button class="social-btn flex items-center justify-center gap-2 py-3 rounded-xl font-medium hover:text-pink-400">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                        </svg>
+                        Google
+                    </button>
+                    <button class="social-btn flex items-center justify-center gap-2 py-3 rounded-xl font-medium hover:text-blue-400">
+                        <svg class="w-5 h-5" fill="#1877F2" viewBox="0 0 24 24">
+                            <path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036c-1.932 0-2.643.738-2.643 2.632v1.34h3.841l-.532 3.667h-3.309v7.98H9.101z"/>
+                        </svg>
+                        Facebook
+                    </button>
+                </div>
+
+                <!-- Register Link -->
+                <div class="mt-8 text-center pt-6 border-t border-white/10">
+                    <p class="text-blue-200">
+                        Don't have an account?
+                        <a href="/register" class="link-hover hover:text-pink-400 font-semibold ml-1">Create account</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // GSAP Animations
+        gsap.registerPlugin();
+
+        gsap.to('.auth-content', {
+            opacity: 1,
+            x: 0,
+            duration: 1,
+            ease: "power3.out",
+            delay: 0.2
+        });
+
+        gsap.to('.auth-form', {
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            ease: "power3.out",
+            delay: 0.4
+        });
+
+        // Stagger form elements
+        gsap.from('.input-wrapper', {
+            opacity: 0,
+            y: 20,
+            duration: 0.6,
+            stagger: 0.1,
+            delay: 0.6,
+            ease: "power2.out"
+        });
+
+        // Password Toggle
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eyeIcon');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>';
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>';
+            }
+        }
+
+
+        // Input focus effects
+        document.querySelectorAll('.input-field').forEach(input => {
+            input.addEventListener('focus', () => {
+                gsap.to(input.parentElement, {
+                    scale: 1.02,
+                    duration: 0.3,
+                    ease: "power2.out"
+                });
+            });
+
+            input.addEventListener('blur', () => {
+                gsap.to(input.parentElement, {
+                    scale: 1,
+                    duration: 0.3,
+                    ease: "power2.out"
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+flask
+flask-mysqldb
+werkzeug
+python-dotenv
+groq
+opencv-python
+numpy
+ultralytics

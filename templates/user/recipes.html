@@ -1,0 +1,126 @@
+{% extends "user/user_base.html" %}
+
+{% block title %}Recipes | Vitality{% endblock %}
+
+{% block page_heading %}Recipes{% endblock %}
+
+{% block content %}
+
+<div class="aurora-bg">
+    <div class="aurora-blob w-96 h-96 bg-sage-300/30 top-0 left-0" style="animation-delay: 0s;"></div>
+    <div class="aurora-blob w-80 h-80 bg-coral-400/20 bottom-0 right-0" style="animation-delay: 5s;"></div>
+    <div class="aurora-blob w-64 h-64 bg-sage-400/20 top-1/2 left-1/2" style="animation-delay: 10s;"></div>
+</div>
+
+<div class="p-6 lg:p-8 space-y-8">
+    <div class="ui-card relative overflow-hidden fade-in">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-sage-400/20 to-coral-400/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+        <div class="relative z-10">
+            <h2 class="text-3xl font-serif font-bold text-slate-800 dark:text-white mb-2">Recipe Finder</h2>
+            <p class="text-slate-600 dark:text-slate-300 mb-6">Enter ingredients you have, and we'll find the perfect recipe</p>
+
+            {% if diet_preference %}
+            <div class="mb-6">
+                <span class="ui-pill ui-pill-sage">Preference: {{ diet_preference }}</span>
+            </div>
+            {% else %}
+            <div class="mb-6">
+                <span class="ui-pill">Preference: Not set (submit Diet Planner first)</span>
+            </div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('recipes') }}" class="space-y-4">
+                <div class="relative">
+                    <input type="text" name="ingredients" value="{{ ingredients|join(', ') if ingredients else '' }}" placeholder="Type ingredients (e.g., paneer, rice, broccoli)..." class="dashboard-input pl-12 py-4 text-lg">
+                    <svg class="w-6 h-6 text-slate-400 absolute left-4 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <button type="submit" class="absolute right-2 top-1/2 transform -translate-y-1/2 ui-btn ui-btn-primary">Find</button>
+                </div>
+                <p class="text-sm text-slate-500">Tip: ingredients ko comma separated likho.</p>
+            </form>
+
+            {% if ingredients %}
+            <div class="mt-4">
+                <p class="text-sm text-slate-500">You entered:</p>
+                <div class="flex flex-wrap gap-2 mt-2">
+                    {% for ing in ingredients %}
+                        <span class="tag px-3 py-1 bg-slate-100 text-slate-700 text-xs rounded-full">{{ ing }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div id="recipeResults" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% if ingredients %}
+            {% if recipes and recipes|length > 0 %}
+                {% for r in recipes %}
+                <div class="recipe-card ui-card ui-card-tight overflow-hidden fade-in">
+                    <div class="relative h-48 overflow-hidden">
+                        {% if r.image_url %}
+                            <img src="{{ r.image_url }}" alt="{{ r.name }}" class="w-full h-full object-cover" loading="lazy">
+                        {% else %}
+                            <div class="w-full h-full bg-gradient-to-br from-sage-200 to-slate-200"></div>
+                        {% endif %}
+                        <div class="absolute top-3 right-3 px-3 py-1 bg-white/90 dark:bg-slate-800/90 rounded-full text-xs font-bold text-sage-600 backdrop-blur-sm">{{ r.match_percent }}% Match</div>
+                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-4">
+                            <span class="text-white text-xs font-medium bg-sage-600 px-2 py-1 rounded">{{ r.diet }}</span>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-serif text-xl font-semibold text-slate-800 dark:text-white mb-2">{{ r.name }}</h3>
+                        {% if r.description %}
+                        <p class="text-sm text-slate-600 mb-3">{{ r.description }}</p>
+                        {% endif %}
+                        <div class="flex items-center gap-4 text-sm text-slate-500 dark:text-slate-400 mb-4">
+                            <span class="flex items-center gap-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>{{ r.time_min }} min</span>
+                            <span class="flex items-center gap-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/></svg>{{ r.kcal }} kcal</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            {% for ing in r.ingredients %}
+                                {% if ingredients and (ing in ingredients) %}
+                                <span class="tag px-2 py-1 bg-sage-100 dark:bg-sage-900/30 text-sage-700 dark:text-sage-300 text-xs rounded-md">{{ ing }} ✓</span>
+                                {% else %}
+                                <span class="tag px-2 py-1 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400 text-xs rounded-md">{{ ing }}</span>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <details class="w-full">
+                            <summary class="w-full py-2 border-2 border-sage-500 text-sage-600 dark:text-sage-400 rounded-lg font-medium hover:bg-sage-50 dark:hover:bg-sage-900/20 transition-colors cursor-pointer text-center">View Recipe</summary>
+                            <div class="mt-4">
+                                <p class="text-sm font-semibold text-slate-700 mb-2">Steps</p>
+                                <ol class="list-decimal pl-5 space-y-2 text-sm text-slate-600">
+                                    {% for step in r.steps %}
+                                        <li>{{ step }}</li>
+                                    {% endfor %}
+                                </ol>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="ui-card md:col-span-2 lg:col-span-3">
+                    <p class="text-slate-600">No recipes found for your preference with these ingredients.</p>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="ui-card md:col-span-2 lg:col-span-3">
+                <p class="text-slate-600">Add ingredients above and click Find to see recipes.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="fade-in" style="animation-delay: 0.3s;">
+        <h3 class="text-xl font-semibold text-slate-800 dark:text-white mb-4">Popular Categories</h3>
+        <div class="flex flex-wrap gap-3">
+            <button class="px-6 py-3 glass-panel rounded-full text-slate-700 dark:text-slate-200 hover:bg-sage-100 dark:hover:bg-sage-900/30 transition-colors flex items-center gap-2"><span>🥗</span> Healthy</button>
+            <button class="px-6 py-3 glass-panel rounded-full text-slate-700 dark:text-slate-200 hover:bg-sage-100 dark:hover:bg-sage-900/30 transition-colors flex items-center gap-2"><span>⚡</span> High Protein</button>
+            <button class="px-6 py-3 glass-panel rounded-full text-slate-700 dark:text-slate-200 hover:bg-sage-100 dark:hover:bg-sage-900/30 transition-colors flex items-center gap-2"><span>⏱️</span> Quick & Easy</button>
+        </div>
+    </div>
+</div>
+
+<div class="fab" title="Quick Add"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg></div>
+
+{% endblock %}

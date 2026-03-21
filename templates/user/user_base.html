@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Vitality{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    {% block head %}{% endblock %}
+</head>
+
+<body class="antialiased overflow-x-hidden bg-[#f4f7f4] text-slate-800">
+
+<div class="flex h-screen overflow-hidden">
+    <div id="sidebar-overlay" class="sidebar-overlay hidden"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar glass-panel w-64 h-full fixed lg:relative z-40 flex flex-col sidebar-closed lg:sidebar-open">
+
+        <!-- Logo -->
+        <div class="p-6 flex items-center gap-3 border-b border-black/5">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#6a9a6a] to-[#4d7a4d] text-white flex items-center justify-center font-serif text-xl shadow-lg">
+                DP
+            </div>
+            <span class="font-serif text-2xl font-semibold">Diet Planner</span>
+        </div>
+
+        <!-- Nav -->
+        <nav class="flex-1 p-4 space-y-2">
+            <a href="{{ url_for('user_dashboard') }}" class="nav-item px-4 py-3 rounded-xl block {% if request.endpoint == 'user_dashboard' %}active{% endif %}">
+                <span class="nav-icon">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6"/></svg>
+                </span>
+                <span>Dashboard</span>
+            </a>
+            <a href="{{ url_for('meal_planner') }}" class="nav-item px-4 py-3 rounded-xl block {% if request.endpoint in ['meal_planner', 'diet_planner'] %}active{% endif %}">
+                <span class="nav-icon">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                </span>
+                <span>Diet Planner</span>
+            </a>
+            <a href="{{ url_for('workout')}}" class="nav-item px-4 py-3 rounded-xl block {% if request.endpoint == 'workout' %}active{% endif %}">
+                <span class="nav-icon">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 17h10M9 7v10M15 7v10"/></svg>
+                </span>
+                <span>Workout</span>
+            </a>
+            <a href="{{ url_for('recipes')}}" class="nav-item px-4 py-3 rounded-xl block {% if request.endpoint == 'recipes' %}active{% endif %}">
+                <span class="nav-icon">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c1.657 0 3-1.567 3-3.5S13.657 1 12 1 9 2.567 9 4.5 10.343 8 12 8zm0 0c-4.418 0-8 2.686-8 6v2a3 3 0 003 3h10a3 3 0 003-3v-2c0-3.314-3.582-6-8-6z"/></svg>
+                </span>
+                <span>Recipes</span>
+            </a>
+            <a href="{{ url_for('expert_talk') }}" class="nav-item px-4 py-3 rounded-xl block {% if request.endpoint == 'expert_talk' %}active{% endif %}">
+                <span class="nav-icon">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a10.94 10.94 0 01-4-.73L3 20l1.14-3.42A7.37 7.37 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                </span>
+                <span>Expert Talk</span>
+            </a>
+            <a href="{{ url_for('profile') }}" class="nav-item px-4 py-3 rounded-xl block {% if request.endpoint == 'profile' %}active{% endif %}">
+                <span class="nav-icon">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </span>
+                <span>Profile</span>
+            </a>
+        </nav>
+
+        <!-- User Card -->
+        <div class="p-4 border-t border-black/5">
+            <div class="glass-panel rounded-2xl p-4 flex items-center gap-3">
+                {% set avatar = session.get('profile_image') %}
+                {% if avatar %}
+                    <img src="{{ url_for('static', filename=avatar) }}" class="w-10 h-10 rounded-full object-cover">
+                {% else %}
+                    <img src="https://i.pravatar.cc/100?img=12" class="w-10 h-10 rounded-full">
+                {% endif %}
+                <div class="flex-1">
+                    <p class="text-sm font-semibold">{{ session.get('user_name', 'User') }}</p>
+                    <p class="text-xs text-slate-500">{{ session.get('user_email', '') }}</p>
+                </div>
+            </div>
+
+            <a href="{{ url_for('logout') }}" class="nav-item px-4 py-3 rounded-xl block mt-3">
+                <span class="nav-icon">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v1"/></svg>
+                </span>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 overflow-y-auto lg:ml-0 ml-0">
+        <header class="user-topbar sticky top-0 z-20">
+            <div class="user-topbar-inner">
+                <button id="sidebar-toggle" type="button" class="topbar-btn lg:hidden">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+
+                <div class="min-w-0">
+                    <h1 class="topbar-title truncate">{% block page_heading %}{% endblock %}</h1>
+                    <p class="topbar-subtitle truncate">Build a healthier routine—one step at a time.</p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <div class="topbar-avatar">
+                        {% if avatar %}
+                            <img src="{{ url_for('static', filename=avatar) }}" class="w-9 h-9 rounded-xl object-cover" alt="User">
+                        {% else %}
+                            <img src="https://i.pravatar.cc/100?img=12" class="w-9 h-9 rounded-xl" alt="User">
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="px-6 lg:px-8 pt-4">
+              <div class="space-y-3">
+                {% for category, message in messages %}
+                  <div class="ui-card ui-card-tight {% if category == 'danger' %}border border-red-200 bg-red-50{% elif category == 'success' %}border border-green-200 bg-green-50{% elif category == 'warning' %}border border-yellow-200 bg-yellow-50{% else %}border border-slate-200 bg-white{% endif %}">
+                    <p class="text-sm text-slate-800">{{ message }}</p>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+</div>
+
+{% block scripts %}{% endblock %}
+
+<script>
+(() => {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  const toggle = document.getElementById('sidebar-toggle');
+
+  if (!sidebar || !overlay || !toggle) return;
+
+  const open = () => {
+    sidebar.classList.remove('sidebar-closed');
+    sidebar.classList.add('sidebar-open');
+    overlay.classList.remove('hidden');
+  };
+
+  const close = () => {
+    sidebar.classList.add('sidebar-closed');
+    sidebar.classList.remove('sidebar-open');
+    overlay.classList.add('hidden');
+  };
+
+  toggle.addEventListener('click', () => {
+    if (sidebar.classList.contains('sidebar-closed')) open();
+    else close();
+  });
+
+  overlay.addEventListener('click', close);
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 1024) {
+      overlay.classList.add('hidden');
+      sidebar.classList.remove('sidebar-closed');
+      sidebar.classList.add('sidebar-open');
+    } else {
+      sidebar.classList.add('sidebar-closed');
+      sidebar.classList.remove('sidebar-open');
+    }
+  });
+})();
+</script>
+</body>
+</html>
