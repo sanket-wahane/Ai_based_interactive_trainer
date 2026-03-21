@@ -1,4 +1,4 @@
-# 🥗💪 Diet & Workout Planner
+# 🥗💪 AI Based Interactive Fitness Trainer
 
 A full-stack AI-powered web application that helps users plan personalized meals, track workouts, count exercise reps via live camera, chat with an AI nutrition/fitness expert, and manage their health profile — all in one place.
 
