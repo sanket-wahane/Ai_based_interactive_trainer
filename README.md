@@ -230,18 +230,6 @@ Tables created automatically:
 
 ---
 
-## ⚠️ Important Notes Before GitHub Upload
-
-> **Read this before pushing to GitHub!**
-
-- ❌ **Never commit your `.env` file** — it contains your secret API key
-- ❌ **Never commit `main.py` with the hardcoded Groq API key** — replace it with `os.getenv("GROQ_API_KEY")`
-- ❌ **Never commit `static/uploads/`** — contains real user profile photos
-- ❌ **The `yolov8n-pose.pt` file is ~22MB** — consider adding it to `.gitignore` and documenting that users must download it separately from [Ultralytics](https://github.com/ultralytics/ultralytics)
-- ✅ Add a `.gitignore` file (provided in this repo) before your first commit
-
----
-
 ## 📄 License
 
 This project is for educational purposes. Feel free to fork and build upon it.
