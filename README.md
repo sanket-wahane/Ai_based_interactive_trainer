@@ -237,8 +237,8 @@ This project was developed collaboratively by:
 
 | Name | Role | GitHub |
 |------|------|--------|
-| Sahil Mandiya | Project Developer | [@mandiyasahil](https://github.com/mandiyasahil) |
-| Sanket Wahane | Project Developer & Collaborator | [GitHub](#) |
+| Sahil Mandiya | Project Developer & Collaborator | [@mandiyasahil](https://github.com/mandiyasahil) |
+| Sanket Wahane | Project Developer & Collaborator | [@sanket-wahane](https://github.com/sanket-wahane) |
 
 ---
 
